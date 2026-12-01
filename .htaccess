@@ -1,0 +1,23 @@
+# IT Guy For A Day - Hostinger (Apache/LiteSpeed)
+# Folder URLs like /services/ load index.php
+DirectoryIndex index.php index.html
+Options -Indexes
+
+# Custom 404 page
+ErrorDocument 404 /404.php
+
+# Old .html addresses -> new clean URLs
+Redirect 301 /services.html /services/
+Redirect 301 /who-we-help.html /who-we-help/
+Redirect 301 /pricing.html /pricing/
+Redirect 301 /how-it-works.html /how-it-works/
+Redirect 301 /service-areas.html /service-areas/
+Redirect 301 /ongoing-it.html /ongoing-it/
+Redirect 301 /about.html /about-us/
+Redirect 301 /faq.html /faq/
+Redirect 301 /contact.html /contact-us/
+Redirect 301 /privacy-policy.html /privacy-policy/
+Redirect 301 /terms.html /terms/
+
+# Internal folders are not public pages
+RedirectMatch 404 ^/(includes|backend)(/|$)
