@@ -300,6 +300,21 @@
   const form = $('#booking-form');
   if (form) {
     const status = $('.form-status', form);
+    // "Other / not sure" in City or area -> ask which city (required only then)
+    const areaSel = form.querySelector('#f-area');
+    const otherWrap = form.querySelector('#area-other-wrap');
+    const otherInput = form.querySelector('#f-area-other');
+    if (areaSel && otherWrap && otherInput) {
+      const syncOther = () => {
+        const isOther = areaSel.value === 'Other';
+        otherWrap.hidden = !isOther;
+        otherInput.disabled = !isOther;
+        otherInput.required = isOther;
+        if (isOther) otherInput.focus();
+      };
+      areaSel.addEventListener('change', syncOther);
+    }
+
     const offer = new URLSearchParams(location.search).get('offer');
     if (offer) { const f = form.querySelector('[name="form_fields[entry_offer]"]'); if (f) f.value = offer; }
 
@@ -343,10 +358,10 @@
         const g = k => data.get(`form_fields[${k}]`) || '';
         const body = [
           `Name: ${g('name')}`, `Company: ${g('company')}`, `Email: ${g('email')}`, `Phone: ${g('phone')}`,
-          `City or area: ${g('area')}`, `Computers: ${g('device_band')}`, `How soon: ${g('timing')}`, '',
+          `City or area: ${g('area') === 'Other' ? (g('area_other') || 'Other') : g('area')}`, `Computers: ${g('device_band')}`, `How soon: ${g('timing')}`, '',
           'What is wrong:', g('message')
         ].join('\n');
-        window.location.href = `mailto:info@itguyforaday.ca?subject=${encodeURIComponent(`Book a day: ${g('company')}`)}&body=${encodeURIComponent(body)}`;
+        window.location.href = `mailto:info@itguyforaday.ca?subject=${encodeURIComponent(`Book a day: ${g('company') || g('name')}`)}&body=${encodeURIComponent(body)}`;
         status.textContent = 'Your email app should open with your request ready to send.';
         status.classList.add('is-ok');
       }

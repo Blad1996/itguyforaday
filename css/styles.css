@@ -775,3 +775,10 @@ a.city:hover strong { color: var(--rust-300); }
 .brand:hover .brand-logo { transform: rotate(-2deg) scale(1.03); }
 .brand .brand-logo--lg { height: 64px; }
 @media (max-width: 520px) { .brand .brand-logo { height: 40px; } .brand .brand-logo--lg { height: 56px; } }
+
+/* ---------- Form: required / optional marks ---------- */
+.field .req, .consent .req, .form-note .req { color: var(--rust-ink); font-weight: 700; }
+.field .opt { font-weight: 400; color: var(--on-light-dim); font-size: .8rem; }
+.form-note { font-size: .82rem; color: var(--on-light-dim); margin-top: -.3rem; }
+.field select optgroup { font-weight: 600; color: var(--navy); }
+.field [hidden] { display: none; }

@@ -19,7 +19,8 @@
 
 const TO = 'info@itguyforaday.ca';
 const SENDER_NAME = 'IT Guy For A Day Website';
-const REQUIRED = ['name', 'company', 'email', 'area', 'device_band', 'message', 'timing', 'consent'];
+// Company and "What is wrong?" are optional on the form.
+const REQUIRED = ['name', 'email', 'phone', 'area', 'device_band', 'timing', 'consent'];
 
 function doPost(e) {
   try {
@@ -29,6 +30,7 @@ function doPost(e) {
     if (String(p.website || '').trim()) return json_({ ok: true });
 
     const missing = REQUIRED.filter(k => !String(p[k] || '').trim());
+    if (p.area === 'Other' && !String(p.area_other || '').trim()) missing.push('area_other');
     if (missing.length) return json_({ ok: false, error: 'missing', fields: missing });
 
     const email = String(p.email).trim();
@@ -41,16 +43,17 @@ function doPost(e) {
     cache.put(key, '1', 60);
 
     const v = k => clip_(String(p[k] || '').trim(), k === 'message' ? 5000 : 300);
+    const area = p.area === 'Other' ? 'Other: ' + v('area_other') : v('area');
     const received = Utilities.formatDate(new Date(), 'America/Toronto', 'yyyy-MM-dd HH:mm z');
     const rows = [
       ['Name', v('name')],
-      ['Company', v('company')],
+      ['Company', v('company') || '—'],
       ['Work email', v('email')],
-      ['Phone', v('phone') || '—'],
-      ['City or area', v('area')],
+      ['Phone', v('phone')],
+      ['City or area', area],
       ['How many computers', v('device_band')],
       ['How soon', v('timing')],
-      ['What is wrong', v('message')],
+      ['What is wrong', v('message') || '—'],
       ['Consent (Privacy, Terms, Biz Rescue Pro)', p.consent ? 'Yes' : 'No'],
       ['Source', v('source_site') || 'itguyforaday.ca'],
       ['Offer', v('entry_offer') || '—'],
@@ -71,7 +74,7 @@ function doPost(e) {
 
     MailApp.sendEmail({
       to: TO,
-      subject: 'New booking request: ' + v('company') + ' (' + v('area') + ')',
+      subject: 'New booking request: ' + (v('company') || v('name')) + ' (' + area + ')',
       body: textBody,
       htmlBody: htmlBody,
       name: SENDER_NAME,
