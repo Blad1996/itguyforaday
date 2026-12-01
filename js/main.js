@@ -142,7 +142,7 @@
     if (!ctx) return;
     const host = canvas.parentElement;
     const density = parseFloat(canvas.dataset.density) || 1;
-    const accent = canvas.dataset.accent || '234,106,44';
+    const accent = canvas.dataset.accent || '255,138,71';
     let w = 0, h = 0, dpr = 1, nodes = [], running = false, raf = null;
     const mouse = { x: -9999, y: -9999 };
 
@@ -177,7 +177,7 @@
           const dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
           if (d < maxDist * maxDist) {
             const alpha = (1 - Math.sqrt(d) / maxDist) * 0.32;
-            ctx.strokeStyle = (a.hot || b.hot) ? `rgba(${accent},${alpha * 1.4})` : `rgba(244,241,234,${alpha * 0.6})`;
+            ctx.strokeStyle = (a.hot || b.hot) ? `rgba(${accent},${alpha * 1.4})` : `rgba(248,244,238,${alpha * 0.6})`;
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
@@ -191,7 +191,7 @@
       }
       for (const n of nodes) {
         ctx.beginPath();
-        ctx.fillStyle = n.hot ? `rgba(${accent},.95)` : 'rgba(244,241,234,.55)';
+        ctx.fillStyle = n.hot ? `rgba(${accent},.95)` : 'rgba(248,244,238,.55)';
         if (n.hot) { ctx.shadowColor = `rgba(${accent},.9)`; ctx.shadowBlur = 12; } else ctx.shadowBlur = 0;
         ctx.arc(n.x, n.y, n.hot ? n.r + 0.8 : n.r, 0, Math.PI * 2);
         ctx.fill();
@@ -318,15 +318,25 @@
       if (endpoint) {
         btn.disabled = true;
         status.textContent = 'Sending…';
+        // Send clean field names (name, company, email…) as a simple form post.
+        const params = new URLSearchParams();
+        for (const [k, v] of data.entries()) {
+          const m = k.match(/^form_fields\[(.+)\]$/);
+          params.append(m ? m[1] : k, v);
+        }
         try {
-          const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-          if (!res.ok) throw new Error(String(res.status));
+          const res = await fetch(endpoint, { method: 'POST', body: params });
+          const out = await res.json().catch(() => ({ ok: res.ok }));
+          if (!res.ok || out.ok === false) throw new Error(out.error || String(res.status));
           form.reset();
-          status.textContent = 'Thanks. We have your details. Next, choose a time on the calendar.';
+          status.textContent = 'Thanks. We received your request and will email you to confirm a time.';
           status.classList.add('is-ok');
           if (form.dataset.redirect) window.location.href = form.dataset.redirect;
         } catch (err) {
-          status.innerHTML = 'Something went wrong. Please email <a href="mailto:info@itguyforaday.ca">info@itguyforaday.ca</a>.';
+          const msg = err && err.message === 'rate'
+            ? 'We already received a request from this email a moment ago. Please wait a minute.'
+            : 'Something went wrong. Please email <a href="mailto:info@itguyforaday.ca">info@itguyforaday.ca</a>.';
+          status.innerHTML = msg;
           status.classList.add('is-error');
         } finally { btn.disabled = false; }
       } else {
